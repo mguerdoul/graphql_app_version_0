@@ -6,15 +6,18 @@ export async function proxy(req: NextRequest) {
   const cookiesStore = await cookies();
   const { device, isBot } = userAgent(req);
   const data_req = { req, device, isBot };
+  const redirectUrl =
+    process.env.WP_REDIRECT_URL || "https://www.wiltonrotary.com";
 
   const cookiesValue = cookiesStore.get("x_pinsource")?.value || "0";
   if (cookiesValue === "1") {
     return NextResponse.redirect(
-      `https://www.wiltonrotary.com/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source="pinterest"`,
+      `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source="pinterest"`,
     );
   }
+  console.log(process.env.WP_ENDPOINT);
 
-  console.log(data_req);
+  // console.log(data_req);
 
   const country = req.headers.get("x-vercel-ip-country") || "";
   if (isBot || BLOCKED_COUNTRIES.includes(country)) {
@@ -45,7 +48,7 @@ export async function proxy(req: NextRequest) {
         maxAge: 60 * 60 * 24 * 30, // 30 days
       });
       return NextResponse.redirect(
-        `https://www.wiltonrotary.com/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=${is_pinterest === "1" ? "pinterest" : utm_source}`,
+        `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=${is_pinterest === "1" ? "pinterest" : utm_source}`,
       );
     } else {
       return NextResponse.next();

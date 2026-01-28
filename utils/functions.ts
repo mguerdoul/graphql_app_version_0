@@ -26,3 +26,26 @@ export const cleanExcerpt = (html: string) => {
 
 export const capitalizeFirstChar = (str: string) =>
   str ? str[0].toUpperCase() + str.slice(1) : "";
+
+
+const BLOCKED_BOTS = [
+  'bot',
+  'pinterestbot',
+  'crawler',
+  'spider',
+  'crawling',
+  'pinterest',
+  'googlebot',
+  'bingbot',
+  'yandex',
+  'duckduckbot',
+  'ahrefsbot',
+  'semrushbot',
+  'mj12bot',
+  'dotbot',
+]
+
+export function isBlockedBot(ua: string) {
+  const lowerUA = ua.toLowerCase()
+  return BLOCKED_BOTS.some(bot => lowerUA.includes(bot))
+}

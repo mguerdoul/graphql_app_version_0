@@ -1,43 +1,55 @@
 import { NextRequest, NextResponse, userAgent } from "next/server";
-
+import { cookies } from "next/headers";
 const BLOCKED_COUNTRIES = ["AL", "BD", "IN", "MA", "PK", "TN"]; // THE LIST OF BLOCKED COUNTRIES
 
-export function proxy(req: NextRequest) {
-  // fetch(`${req.nextUrl.origin}/api/log`, {
-  //   method: "POST",
-  //   headers: { "content-type": "application/json" },
-  //   body: JSON.stringify(req),
-  // });
+export async function proxy(req: NextRequest) {
+  const cookiesStore = await cookies();
   const { device, isBot } = userAgent(req);
   const data_req = { req, device, isBot };
 
+  const cookiesValue = cookiesStore.get("x_pinsource")?.value || "0";
+  if (cookiesValue === "1") {
+    return NextResponse.redirect(
+      `https://www.wiltonrotary.com/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source="pinterest"`,
+    );
+  }
+
   console.log(data_req);
+
   const country = req.headers.get("x-vercel-ip-country") || "";
-  if (isBot || device.type === "bot" || BLOCKED_COUNTRIES.includes(country)) {
-    return NextResponse.redirect(`${req.nextUrl}`);
-  } else {
-    const is_pinterest = req.nextUrl.searchParams.get("pi");
-    const utm_source = req.nextUrl.searchParams.get("utm_source");
-
-    let response: NextResponse;
-    if (is_pinterest === "1" || utm_source === "pinterest") {
-      response = NextResponse.redirect(
-        `https://www.wiltonrotary.com/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=${is_pinterest === "1" ? "pinterest" : utm_source}`,
-      );
-    } else {
-      response = NextResponse.redirect(req.nextUrl.origin);
-    }
-
-    response.cookies.set({
-      name: "from_pinterest",
-      value: is_pinterest === "1" || utm_source === "pinterest" ? "1" : "0",
+  if (isBot || BLOCKED_COUNTRIES.includes(country)) {
+    cookiesStore.set({
+      name: "x_pinsource",
+      value: isBot || BLOCKED_COUNTRIES.includes(country) ? "0" : "1",
       path: "/",
       httpOnly: false, // important if you want it in the browser
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 30, // 30 days
     });
+    return NextResponse.next();
+  } else {
+    const is_pinterest = req.nextUrl.searchParams.get("pi");
+    const utm_source = req.nextUrl.searchParams.get("utm_source");
 
-    return response;
+    if (
+      is_pinterest === "1" &&
+      utm_source === "pinterest" &&
+      !BLOCKED_COUNTRIES.includes(country)
+    ) {
+      cookiesStore.set({
+        name: "x_pinsource",
+        value: "1",
+        path: "/",
+        httpOnly: false, // important if you want it in the browser
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 30, // 30 days
+      });
+      return NextResponse.redirect(
+        `https://www.wiltonrotary.com/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=${is_pinterest === "1" ? "pinterest" : utm_source}`,
+      );
+    } else {
+      return NextResponse.next();
+    }
   }
 }
 

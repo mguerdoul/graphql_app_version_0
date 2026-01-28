@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, userAgent } from "next/server";
 import { cookies } from "next/headers";
-const BLOCKED_COUNTRIES = ["AL", "BD", "IN", "MA", "PK", "TN"]; // THE LIST OF BLOCKED COUNTRIES
+const BLOCKED_COUNTRIES = ["DZ", "BD", "IN", "MA", "PK", "TN"]; // THE LIST OF BLOCKED COUNTRIES
 
 export async function proxy(req: NextRequest) {
   const cookiesStore = await cookies();

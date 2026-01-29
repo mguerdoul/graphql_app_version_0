@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse, userAgent } from "next/server";
 import { cookies } from "next/headers";
 import { isBlockedBot } from "./utils/functions";
+
 const BLOCKED_COUNTRIES = ["DZ", "BD", "IN", "MA", "PK", "TN"]; // THE LIST OF BLOCKED COUNTRIES
+
 const BLOCKED_BOTS = [
   "bot",
   "pinterestbot",
@@ -57,11 +59,12 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   } else {
     const is_pinterest = req.nextUrl.searchParams.get("pi");
-    const utm_source = req.nextUrl.searchParams.get("utm_source");
+    const utm_source = req.nextUrl.searchParams.get("utm_source") || "";
+    const checked_visitor = req.nextUrl.searchParams.get("chk_vstr");
 
     if (
       is_pinterest === "1" &&
-      utm_source === "pinterest" &&
+      checked_visitor === "2026" &&
       !BLOCKED_COUNTRIES.includes(country)
     ) {
       cookiesStore.set({

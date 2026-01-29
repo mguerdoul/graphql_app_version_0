@@ -22,14 +22,18 @@ const BLOCKED_BOTS = [
 ];
 
 export async function proxy(req: NextRequest) {
-  const cookiesStore = await cookies();
+  const userAgentString = req.headers.get("user-agent") || "";
+  const isAblockedBot = isBlockedBot(userAgentString, BLOCKED_BOTS);
   const { device, isBot } = userAgent(req);
+
+  if (isAblockedBot || isBot) {
+    return NextResponse.next();
+  }
+
+  const cookiesStore = await cookies();
   const data_req = { req, device, isBot };
   const redirectUrl =
     process.env.WP_REDIRECT_URL || "https://www.wiltonrotary.com";
-
-  const userAgentString = req.headers.get("user-agent") || "";
-  const isAblockedBot = isBlockedBot(userAgentString, BLOCKED_BOTS);
   const cookiesValue = cookiesStore.get("x_pinsource")?.value || "0";
 
   console.log(data_req);
@@ -39,7 +43,7 @@ export async function proxy(req: NextRequest) {
 
   if (cookiesValue === "1") {
     return NextResponse.redirect(
-      `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source="pinterest"`,
+      `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=pinterest`,
     );
   }
   console.log(process.env.WP_ENDPOINT);
@@ -47,7 +51,7 @@ export async function proxy(req: NextRequest) {
   // console.log(data_req);
 
   const country = req.headers.get("x-vercel-ip-country") || "";
-  if (isBot || BLOCKED_COUNTRIES.includes(country) || isAblockedBot) {
+  if (BLOCKED_COUNTRIES.includes(country)) {
     cookiesStore.set({
       name: "x_pinsource",
       value: isBot || BLOCKED_COUNTRIES.includes(country) ? "0" : "1",
@@ -60,13 +64,7 @@ export async function proxy(req: NextRequest) {
   } else {
     const is_pinterest = req.nextUrl.searchParams.get("pi");
     const utm_source = req.nextUrl.searchParams.get("utm_source") || "";
-    const checked_visitor = req.nextUrl.searchParams.get("chk_vstr");
-
-    if (
-      is_pinterest === "1" &&
-      checked_visitor === "2026" &&
-      !BLOCKED_COUNTRIES.includes(country)
-    ) {
+    if (is_pinterest === "1" && !BLOCKED_COUNTRIES.includes(country)) {
       cookiesStore.set({
         name: "x_pinsource",
         value: "1",

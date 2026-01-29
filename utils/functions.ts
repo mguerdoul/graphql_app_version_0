@@ -26,3 +26,8 @@ export const cleanExcerpt = (html: string) => {
 
 export const capitalizeFirstChar = (str: string) =>
   str ? str[0].toUpperCase() + str.slice(1) : "";
+
+export function isBlockedBot(ua: string, list_of_bots: string[]): boolean {
+  const lowerUA = ua.toLowerCase();
+  return list_of_bots.some((bot) => lowerUA.includes(bot));
+}

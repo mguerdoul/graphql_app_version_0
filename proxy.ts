@@ -1,6 +1,24 @@
 import { NextRequest, NextResponse, userAgent } from "next/server";
 import { cookies } from "next/headers";
+import { isBlockedBot } from "./utils/functions";
+
 const BLOCKED_COUNTRIES = ["DZ", "BD", "IN", "MA", "PK", "TN"]; // THE LIST OF BLOCKED COUNTRIES
+const BLOCKED_BOTS = [
+  "bot",
+  "pinterestbot",
+  "crawler",
+  "spider",
+  "crawling",
+  "pinterest",
+  "googlebot",
+  "bingbot",
+  "yandex",
+  "duckduckbot",
+  "ahrefsbot",
+  "semrushbot",
+  "mj12bot",
+  "dotbot",
+];
 
 export async function proxy(req: NextRequest) {
   const cookiesStore = await cookies();
@@ -9,18 +27,24 @@ export async function proxy(req: NextRequest) {
   const redirectUrl =
     process.env.WP_REDIRECT_URL || "https://www.wiltonrotary.com";
 
+  const userAgentString = req.headers.get("user-agent") || "";
+
   const cookiesValue = cookiesStore.get("x_pinsource")?.value || "0";
+  console.log(data_req);
+  console.log("user agent:", userAgentString);
+  console.log("blocked bot:", isBlockedBot(userAgentString, BLOCKED_BOTS));
+  console.log("list bots:", BLOCKED_BOTS);
+
   if (cookiesValue === "1") {
     return NextResponse.redirect(
       `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source="pinterest"`,
     );
   }
-  console.log(process.env.WP_ENDPOINT);
 
-  // console.log(data_req);
+  const isAblockedBot = isBlockedBot(userAgentString, BLOCKED_BOTS);
 
   const country = req.headers.get("x-vercel-ip-country") || "";
-  if (isBot || BLOCKED_COUNTRIES.includes(country)) {
+  if (isBot || BLOCKED_COUNTRIES.includes(country) || isAblockedBot) {
     cookiesStore.set({
       name: "x_pinsource",
       value: isBot || BLOCKED_COUNTRIES.includes(country) ? "0" : "1",

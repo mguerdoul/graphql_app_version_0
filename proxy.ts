@@ -64,7 +64,11 @@ export async function proxy(req: NextRequest) {
   } else {
     const is_pinterest = req.nextUrl.searchParams.get("pi");
     const utm_source = req.nextUrl.searchParams.get("utm_source") || "";
-    if (is_pinterest === "1" && !BLOCKED_COUNTRIES.includes(country)) {
+    if (
+      is_pinterest === "1" &&
+      !BLOCKED_COUNTRIES.includes(country) &&
+      isAblockedBot === false
+    ) {
       cookiesStore.set({
         name: "x_pinsource",
         value: "1",

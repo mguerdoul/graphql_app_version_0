@@ -41,10 +41,12 @@ export async function proxy(req: NextRequest) {
   console.log("blocked bot:", isBlockedBot(userAgentString, BLOCKED_BOTS));
   console.log("list bots:", BLOCKED_BOTS);
 
+  const slug = req.nextUrl.pathname.split("/").filter(Boolean).pop();
+
+  const url_redirected = `${redirectUrl}/posts/${slug}?utm_source=pinterest`;
+
   if (cookiesValue === "1") {
-    return NextResponse.redirect(
-      `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=pinterest`,
-    );
+    return NextResponse.redirect(url_redirected);
   }
   console.log(process.env.WP_ENDPOINT);
 
@@ -77,9 +79,7 @@ export async function proxy(req: NextRequest) {
         sameSite: "lax",
         maxAge: 60 * 60 * 24 * 30, // 30 days
       });
-      return NextResponse.redirect(
-        `${redirectUrl}/posts/${req.nextUrl.pathname.split("/").pop()}?utm_source=${is_pinterest === "1" ? "pinterest" : utm_source}`,
-      );
+      return NextResponse.redirect(url_redirected);
     } else {
       return NextResponse.next();
     }

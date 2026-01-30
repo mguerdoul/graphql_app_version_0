@@ -43,7 +43,7 @@ export async function proxy(req: NextRequest) {
 
   const slug = req.nextUrl.pathname.split("/").filter(Boolean).pop();
 
-  const url_redirected = `${redirectUrl}/posts/${slug}?utm_source=pinterest`;
+  const url_redirected = `${redirectUrl}/${slug}?utm_source=pinterest`;
 
   if (cookiesValue === "1") {
     return NextResponse.redirect(url_redirected);
